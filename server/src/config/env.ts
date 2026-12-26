@@ -1,9 +1,16 @@
-const PORT = Number(process.env.PORT) || 5000
-const NODE_ENV = process.env.NODE_ENV || "development"
-const MONGODB_URI = process.env.MONGODB_URI 
+import { z } from "zod"
 
-export const env = {
-  PORT,
-  NODE_ENV,
-  MONGODB_URI
+const envSchema = z.object({
+  PORT: z.coerce.number().default(5000),
+  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  MONGODB_URI: z.string().url()
+})
+
+const parsedEnv = envSchema.safeParse(process.env)
+
+if(!parsedEnv.success) {
+  console.error("Invalid environment variables: ", parsedEnv.error.issues)
+  process.exit(1)
 }
+
+export const env = parsedEnv.data
